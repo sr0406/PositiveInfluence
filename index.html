@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Positive Influence - Report Platform</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:ital,wght@0,300;0,700;1,300&display=swap" rel="stylesheet">
+
+<!-- 100% RELIABLE PDF GENERATION LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --brand-dark: #1e293b; 
+  --brand-accent: #00e178; 
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background:#f4f7f9;
+  margin:0;
+  padding:0;
+  color: #334155;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* UI CONTROLS */
+.app-header {
+  background: var(--brand-dark);
+  color:#ffffff;
+  padding:20px;
+  text-align:center;
+  font-weight:600;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.app-header span { color: var(--brand-accent); }
+
+.controls {
+  padding: 40px;
+  background: #ffffff;
+  margin: 30px auto;
+  width: 900px;
+  border-radius: 12px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+}
+
+h3 {
+  font-weight:800;
+  color: var(--brand-dark);
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 10px;
+  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.input-grid { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 24px; }
+.input-group { display: flex; flex-direction: column; }
+.input-group label { font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 6px; text-transform: uppercase; }
+input, select, textarea { padding: 12px; width: 275px; border: 1px solid #cbd5e1; border-radius: 6px; background-color: #f8fafc; font-family: 'Inter', sans-serif; font-size: 13px; color: #334155; }
+button { background: var(--brand-dark); color: white; border: none; padding: 14px 24px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; text-transform: uppercase;}
+button:hover { background: var(--brand-accent); color: var(--brand-dark); }
+
+.handleTag { background:#f1f5f9; border-left:4px solid var(--brand-accent); padding:12px 16px; border-radius: 0 6px 6px 0; font-size: 13px; font-weight: 600; color: #111; margin-top: 10px;}
+
+/* ========================================================================
+ STRICT PDF PAGE LAYOUT - GUARANTEES NO BLANK PAGES OR HALF CUTS
+========================================================================
+*/
+#report {
+  margin: 40px auto;
+  width: 816px; /* Exactly 8.5 inches at 96 DPI */
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-section {
+  width: 816px;
+  height: 1056px; /* Exactly 11 inches at 96 DPI */
+  background-color: #ffffff;
+  position: relative;
+  box-sizing: border-box;
+  padding: 55px 65px; /* Safe interior print margins */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  overflow: hidden; /* Physically blocks content from spilling over */
+}
+
+/* WATERMARK */
+.watermark-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url('data:image/png;base64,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');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 50%;
+  opacity: 0.03;
+  z-index: 0;
+  pointer-events: none;
+}
+.page-dark .watermark-overlay { opacity: 0.05; }
+
+/* Content ensures z-index above watermark */
+.page-content-wrapper { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+
+/* DARK MODE (Front and Back Pages) */
+.page-dark { background-color: var(--brand-dark) !important; color: #f1f5f9; }
+.page-dark h2.section-title { color: #ffffff; border-bottom-color: #334155; }
+.page-dark .summary-block b { color: #ffffff; }
+.page-dark .corner-category .value { color: #f1f5f9; font-weight: 700; }
+.page-dark .brand-header-wrapper { border-bottom-color: #334155; }
+
+/* HEADERS */
+.brand-header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 3px solid var(--brand-accent);
+  padding-bottom: 15px;
+  margin-bottom: 30px;
+  flex-shrink: 0;
+}
+.brand-logo { max-height: 50px; object-fit: contain; }
+
+/* ONLY THE 'I' LOGO FOR ALL HEADERS */
+.cover-logo { max-height: 80px; object-fit: contain; }
+.thank-you-logo { max-height: 120px; object-fit: contain; margin-bottom: 30px; }
+
+h2.section-title { font-family: 'Merriweather', serif; font-size: 22px; color: var(--brand-dark); border-bottom: 1px solid #cbd5e1; padding-bottom: 10px; margin-top: 0; margin-bottom: 20px; font-weight: 700; flex-shrink: 0; }
+
+/* SUBJECT PHOTO HEADER */
+.subject-header-row { display: flex; align-items: center; gap: 20px; margin-bottom: 30px; flex-shrink: 0; }
+.subject-photo-display { display: none; width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--brand-accent); }
+.subject-header-text h3 { margin: 0; font-family: 'Merriweather', serif; font-size: 28px; color: #ffffff; }
+.subject-header-text p { margin: 4px 0 0 0; color: var(--brand-accent); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+
+/* EXEC SUMMARY */
+.summary-block { font-size: 13px; margin-bottom: 10px; line-height: 1.5; color: #cbd5e1; }
+.chart-container { height: 260px; width: 100%; flex-shrink: 0; }
+
+/* PROFILES PAGE */
+.profiles-header { background: var(--brand-dark); color: white; padding: 25px; border-radius: 8px; margin-bottom: 25px; flex-shrink: 0;}
+.profiles-header h1 { margin: 0; font-family: 'Merriweather', serif; font-size: 24px; font-weight: 700; }
+.profiles-header h2 { margin: 6px 0 0 0; font-size: 12px; font-weight: 700; color: var(--brand-accent); text-transform: uppercase; letter-spacing: 2px; }
+
+.profiles-section-heading { font-size: 14px; color: var(--brand-dark); font-weight: 800; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+.profiles-section-subtext { font-size: 12px; color: #64748b; margin-bottom: 20px; line-height: 1.5; }
+.no-match-list { display: flex; gap: 30px; margin-bottom: 30px; flex-wrap: wrap; }
+.no-match-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #475569; font-weight: 700; }
+.profile-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid #e2e8f0; }
+.profile-left { display: flex; gap: 15px; flex: 1; min-width: 0; align-items: center; }
+.profile-icon { font-weight: 700; font-size: 20px; color: var(--brand-accent); width: 25px; text-align: center; }
+.profile-text { flex: 1; min-width: 0; }
+.profile-name { font-size: 14px; font-weight: 800; color: var(--brand-dark); }
+.profile-handle { font-size: 12px; color: #64748b; margin-left: 6px; font-weight: 500; }
+.profile-stats { display: flex; flex-wrap: wrap; gap: 20px; text-align: left; }
+.profile-stat-item { display: flex; flex-direction: column; }
+.profile-stat-value { font-size: 14px; font-weight: 700; color: var(--brand-dark); }
+.profile-stat-label { font-size: 9px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; font-weight: 700; }
+
+/* ENTERPRISE HIT CARD */
+.hit-stack { display: flex; flex-direction: column; gap: 30px; }
+
+.hit-card {
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--brand-accent);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 25px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 800px; /* Fixed robust height inside the 1056px bounds */
+  display: flex;
+  flex-direction: column;
+}
+
+.hit-header { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 18px; font-size: 13px; font-weight: 800; color: var(--brand-dark); text-transform: uppercase; flex-shrink: 0;}
+
+.hit-body { display: flex; gap: 25px; width: 100%; flex: 1; overflow: hidden; }
+
+.hit-image-wrapper { flex: 0 0 350px; max-width: 350px; display: flex; align-items: flex-start; justify-content: center; }
+.hit-image-wrapper img { width: 100%; height: 450px; object-fit: contain; background: #f8fafc; border: 1px solid #cbd5e1; box-sizing: border-box; padding: 5px; border-radius: 6px; }
+
+.hit-details { flex: 1; font-size: 13px; color: #475569; min-width: 0; display: flex; flex-direction: column; }
+
+/* 2-Line Clamped Link */
+.clamp-link {
+  color: #2563eb; text-decoration: none; font-weight: 700;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; word-break: break-all;
+  line-height: 1.4; max-height: 2.8em;
+}
+
+.data-row { display: flex; margin-bottom: 10px; border-bottom: 1px solid #f1f5f9; padding-bottom: 6px; align-items: flex-start; }
+.data-label { width: 110px; flex-shrink: 0; font-weight: 800; color: var(--brand-dark); text-transform: uppercase; font-size: 10px; padding-top: 2px; }
+.data-value { flex-grow: 1; min-width: 0; word-wrap: break-word; line-height: 1.4; }
+.sentiment-badge { padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 10px; display: inline-block; text-transform: uppercase; }
+
+/* Absolute Footer Logic inside Hit Card */
+.hit-footer { margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+.warning-box { margin-top: 10px; font-size: 10px; color: #ef4444; background: #fef2f2; padding: 8px; border-radius: 4px; border-left: 3px solid #dc2626; line-height: 1.4; }
+
+/* CANVAS TOOLBAR */
+.markup-toolbar { display: flex; gap: 12px; margin-bottom: 12px; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; align-items: center; }
+.markup-toolbar select, .markup-toolbar button { padding: 8px; width: auto; margin: 0; font-size: 12px; }
+.canvas-container { width: 100%; max-width: 800px; border: 1px solid #cbd5e1; background: #f1f5f9; border-radius: 6px; overflow: hidden; display: none; margin-top: 12px; }
+#imageCanvas { display: block; width: 100%; cursor: crosshair; }
+
+/* LOADING OVERLAY */
+#loadingOverlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(30, 41, 59, 0.9); z-index: 9999; justify-content: center; align-items: center; color: white; flex-direction: column;
+}
+.spinner { border: 6px solid #f3f3f3; border-top: 6px solid var(--brand-accent); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 20px;}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <h2 style="font-family: 'Inter', sans-serif;">Rendering Perfect PDF...</h2>
+  <p>Please wait, compiling high-resolution pages without breaks.</p>
+</div>
+
+<div class="app-header">
+  <span>Positive Influence</span> | Report Generation
+</div>
+
+<div class="controls">
+  <h3>Global Settings</h3>
+  <div class="input-grid">
+    <div class="input-group">
+      <label>Company / Report Name</label>
+      <input id="companyNameInput" type="text" value="Positive Influence" oninput="updateGlobalSettings()">
+    </div>
+    <div class="input-group">
+      <label>Report Category</label>
+      <input id="reportCategoryInput" type="text" value="Real Estate, Sales" oninput="updateGlobalSettings()">
+    </div>
+    <div class="input-group">
+      <label>Subject Full Name</label>
+      <input id="subjectNameInput" type="text" placeholder="Enter target's name" oninput="updateGlobalSettings()">
+    </div>
+    <div class="input-group">
+      <label>Subject Photo</label>
+      <input type="file" id="subjectPhotoInput" accept="image/*" style="background: white; padding: 9px; cursor: pointer;">
+    </div>
+    <div class="input-group">
+      <label>Search Period Start</label>
+      <input type="date" id="searchStartInput" onchange="updateGlobalSettings()">
+    </div>
+    <div class="input-group">
+      <label>Search Period End</label>
+      <input type="date" id="searchEndInput" onchange="updateGlobalSettings()">
+    </div>
+  </div>
+
+  <h3>1. Add Target Handles</h3>
+  <div class="input-grid">
+    <div class="input-group"><label>Profile Picture</label><input type="file" id="handlePicInput" accept="image/*" style="background: white; padding: 9px; cursor: pointer;"></div>
+    <div class="input-group"><label>Platform</label><select id="handlePlatform"><option>Instagram</option><option>Twitter</option><option>LinkedIn</option><option>Facebook</option><option>Reddit</option><option>YouTube</option><option>TikTok</option></select></div>
+    <div class="input-group"><label>Profile Name</label><input id="profileNameInput" type="text" placeholder="Name displayed on profile"></div>
+    <div class="input-group"><label>Handle / Username</label><input id="handleInput" placeholder="e.g., @username"></div>
+    <div class="input-group"><label>Followers</label><input id="followersInput" type="text" placeholder="Count (e.g., 2.2K)"></div>
+    <div class="input-group"><label>Following</label><input id="followingInput" type="text" placeholder="Count (e.g., 600)"></div>
+    <div class="input-group"><label>Post Count</label><input id="postCountInput" type="text" placeholder="Total Posts"></div>
+    <div class="input-group"><label>First Post</label><input id="firstPostInput" type="date"></div>
+    <div class="input-group"><label>Last Post</label><input id="lastPostInput" type="date"></div>
+    <div class="input-group" style="width: 100%;"><label>Bio / Description</label><textarea id="bioInput" rows="2" style="width: 100%;" placeholder="Profile bio..."></textarea></div>
+  </div>
+  <button onclick="addHandle()">Add Handle to Profile</button>
+  <div id="handleList"></div>
+
+  <br><br>
+
+  <h3 style="margin-top: 10px;">2. Log Observation / Hit</h3>
+  <div class="input-grid">
+    <div class="input-group" style="width: 100%; grid-column: 1 / -1; margin-bottom: 5px;">
+      <label>Observation Source Type</label>
+      <div style="display:flex; gap: 20px; background:#f8fafc; padding: 10px 15px; border-radius:6px; border:1px solid #cbd5e1;">
+        <label style="display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600;"><input type="radio" name="obsType" value="Social Media" checked onchange="toggleObsType()" style="width:auto; margin:0;"> Social Media Profile</label>
+        <label style="display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600;"><input type="radio" name="obsType" value="Web Search" onchange="toggleObsType()" style="width:auto; margin:0;"> Google / Web Research</label>
+      </div>
+    </div>
+    <div class="input-group"><label>Date</label><input type="date" id="hitDate"></div>
+    <div class="input-group"><label>Post URL / Link</label><input type="url" id="postUrl" placeholder="https://..."></div>
+
+    <div id="socialFieldsContainer" style="display:contents;">
+      <div class="input-group"><label>Platform</label>
+        <select id="platform" onchange="updateEngagementLabels(); toggleCustomPlatformHit();"><option>Instagram</option><option>Twitter</option><option>LinkedIn</option><option>Facebook</option><option>Reddit</option><option>YouTube</option><option>TikTok</option>
+        <option value="Custom">Custom...</option>
+      </select>
+      <input id="custom_platform_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;">
+      <input id="custom_platform_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;">
+      </div>
+      <div class="input-group social-metrics"><label id="lblEng1">Likes</label><input type="text" id="eng1" placeholder="0"></div>
+      <div class="input-group social-metrics"><label id="lblEng2">Shares</label><input type="text" id="eng2" placeholder="0"></div>
+      <div class="input-group social-metrics"><label id="lblEng3">Comments</label><input type="text" id="eng3" placeholder="0"></div>
+    </div>
+
+    <div id="webFieldsContainer" style="display:none; width:100%; gap:18px; flex-wrap:wrap; margin-bottom: 5px;">
+      <div class="input-group"><label>Source Type</label>
+        <select id="webSourceType" onchange="toggleCustomWebSourceType()"><option>News Article</option><option>Blog / Opinion</option><option>Corporate Website</option><option>Public Record</option><option>Forum / Discussion</option>
+        <option value="Custom">Custom...</option>
+      </select>
+      <input id="custom_webSourceType_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;">
+      <input id="custom_webSourceType_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;">
+      </div>
+      <div class="input-group"><label>Source Name</label><input type="text" id="webSourceName" placeholder="e.g. NY Times"></div>
+    </div>
+
+    <div class="input-group"><label>Hit Type</label><select id="hitType" onchange="toggleCustomHitType()"><option>Product Related</option><option>Offense</option><option>NGO Related</option><option>Religion Related</option><option>Politics Related</option>
+        <option value="Custom">Custom...</option>
+      </select>
+      <input id="custom_hitType_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;">
+      <input id="custom_hitType_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;"></div>
+    <div class="input-group"><label>Hit Tag</label><select id="hitTag" onchange="toggleCustomHitTag()"><option>Registered Brand Promotion</option><option>Unregistered Brand Promotion</option><option>Others</option>
+        <option value="Custom">Custom...</option>
+      </select>
+      <input id="custom_hitTag_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;">
+      <input id="custom_hitTag_Input" placeholder="Enter custom value" style="display:none; margin-top:5px;"></div>
+    <div class="input-group"><label>Risk Category</label>
+      <select id="category" onchange="toggleCustomCategory()">
+        <option>Food, Candy, Child-Focused</option>
+        <option>Food, Candy</option>
+        <option>Food, Raw & Industry-Specific</option>
+        <option>Food, Packaged</option>
+        <option>Food, Child-Focused</option>
+        <option>Beverage, Spirits</option>
+        <option>Beverage, Wine</option>
+        <option>Beverage, Beer</option>
+        <option>Beverage, Malternatives</option>
+        <option>Beverage, Sports Drink</option>
+        <option>Beverage, Non-Alcoholic, Child-Focused</option>
+        <option>Beverage, Non-Alcoholic</option>
+        <option>FMCG, Beauty (General)</option>
+        <option>FMCG, Fragrance</option>
+        <option>FMCG, Beauty, Cosmetics</option>
+        <option>FMCG, Cleaning Products</option>
+        <option>FMCG, Other Household Goods</option>
+        <option>FMCG</option>
+        <option>Healthcare, Perscription Medication</option>
+        <option>Healthcare, OTC Oral Medications</option>
+        <option>Healthcare, OTC Applications</option>
+        <option>Healthcare, Vitamins & Nutraceuticals</option>
+        <option>Healthcare, OTC Products & Devices</option>
+        <option>Healthcare, Insurance</option>
+        <option>Healthcare, Veterinary</option>
+        <option>Healthcare, Health & Wellness Tech</option>
+        <option>Consumer Durables, Electronics / Technology</option>
+        <option>Consumer Durables, Homewares</option>
+        <option>Consumer Durables, Furniture & Lighting</option>
+        <option>Consumer Durables, Toys</option>
+        <option>Consumer Durables, Clothing (Accessories)</option>
+        <option>Consumer Durables, Clothing (General)</option>
+        <option>Consumer Durables, Clothing (Luxury)</option>
+        <option>Consumer Durables, Clothing (Athletic)</option>
+        <option>Consumer Durables, Eyewear</option>
+        <option>Consumer Durables, Home Appliance</option>
+        <option>Consumer Durables, Jewelry</option>
+        <option>Consumer Durables, Other Durable Goods</option>
+        <option>Consumer Durables, Footwear(General)</option>
+        <option>Automotive, Vehicles</option>
+        <option>Retail, Retail (physical store)</option>
+        <option>Retail, eCommerce</option>
+        <option>Retail, Restaurants</option>
+        <option>Retail, Fast Food</option>
+        <option>Travel, Travel</option>
+        <option>Travel, Tourism</option>
+        <option>Travel, Transportation</option>
+        <option>Leisure, Art Work</option>
+        <option>Leisure, Live Events</option>
+        <option>Leisure, Museume & Galleries</option>
+        <option>Leisure, Gambling</option>
+        <option>Leisure, Sports</option>
+        <option>Leisure, Fitness Center</option>
+        <option>Leisure, Gaming</option>
+        <option>Leisure, Other Recreation</option>
+        <option>Media / Entertainment, Music</option>
+        <option>Media / Entertainment, Film</option>
+        <option>Media / Entertainment, Television</option>
+        <option>Media / Entertainment, Publications & Media</option>
+        <option>Media / Entertainment, Books</option>
+        <option>Media / Entertainment, Theater</option>
+        <option>Media / Entertainment, News</option>
+        <option>Media / Entertainment, Digital Platforms</option>
+        <option>Media / Entertainment, Other Media</option>
+        <option>Consumer Services, Legal</option>
+        <option>Consumer Services, Financial & Banking</option>
+        <option>Consumer Services, B2B Services</option>
+        <option>Consumer Services, B2B Technology</option>
+        <option>Consumer Services, Consultancies & Professional Services</option>
+        <option>Consumer Services, Insurance (non-Healthcare)</option>
+        <option>Consumer Services, Telecommunications</option>
+        <option>Consumer Services, Public Education</option>
+        <option>Consumer Services, Private Education</option>
+        <option>Consumer Services, Veterinary</option>
+        <option>Consumer Services, Medical & Healthcare</option>
+        <option>Consumer Services, Energy</option>
+        <option>Consumer Services, Other Business Services</option>
+        <option>Consumer Services, Other Consumer Services</option>
+        <option>Not-for-Profit, Government</option>
+        <option>Not-for-Profit, Public Information</option>
+        <option>Not-for-Profit, Other Not-for-Profit</option>
+        <option>Not-for-Profit, Military</option>
+        <option>Not-for-Profit, Charities</option>
+        <option>Not-for-Profit, Non-Profit</option>
+        <option>Not-for-Profit, Advocacy</option>
+        <option>Discrimination</option>
+        <option>Racism</option>
+        <option>Violence</option>
+        <option>Smoking</option>
+        <option>Religion or religious intolerance</option>
+        <option>Homophobia</option>
+        <option>Ageism</option>
+        <option>Bullying</option>
+        <option>Alcohol</option>
+        <option>Sexism</option>
+        <option>Political points of view</option>
+        <option>Recreational drug use</option>
+        <option>Weapons</option>
+        <option>Generally understood behavior considered to be illegal</option>
+        <option>Generally understood behavior considered to be inappropriate</option>
+        <option>Language considered being profane</option>
+        <option>Any imagery involving nudity of the subject</option>
+        <option>Cultural sensitivity in fulfilment</option>
+        <option>Controversial (unrelated)</option>
+        <option>Nudity</option>
+        <option>Suggestive language or imagery</option>
+        <option>Political Offense</option>
+        <option value="Custom">Custom...</option>
+      </select>
+      <input id="customCategoryInput" placeholder="Enter custom category" style="display:none; margin-top:5px;">
+    </div>
+    <div class="input-group"><label>Sentiment</label><select id="sentimentInput"><option value="Positive">👍 Positive</option><option value="Neutral">😐 Neutral</option><option value="Negative">👎 Negative</option></select></div>
+  </div>
+
+  <div class="input-group" style="margin-bottom: 15px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:6px;">
+      <label style="margin-bottom:0;">Observation Details & Analysis</label>
+      <div style="display:flex; gap:15px;">
+        <button type="button" onclick="toggleCommentBank()" style="background:transparent; color:#475569; padding:0; font-size:11px; font-weight:800; border:none; box-shadow:none; text-transform:none; letter-spacing:0; margin:0; cursor:pointer;">📂 View Database</button>
+        <button type="button" onclick="saveToCommentBank()" style="background:transparent; color:#2563eb; padding:0; font-size:11px; font-weight:800; border:none; box-shadow:none; text-transform:none; letter-spacing:0; margin:0; cursor:pointer;">+ Save Comment</button>
+      </div>
+    </div>
+    <textarea id="description" rows="4" style="width: 100%; font-size: 14px;" placeholder="Provide context, analysis..."></textarea>
+    <div id="commentBank" style="display:none; flex-wrap:wrap; gap:8px; margin-top:8px; padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px;"></div>
+  </div>
+
+  <div class="input-group" style="margin-bottom: 25px; width: 100%;">
+    <label>Upload Evidence (Screenshot)</label>
+    <input type="file" id="fileInput" style="background: white; margin-bottom: 12px; cursor: pointer;">
+    
+    <div id="markupToolbar" class="markup-toolbar" style="display:none;">
+      <label style="margin:0; text-transform:none;">Tool:</label>
+      <select id="markupTool" style="width: auto; padding: 6px;">
+        <option value="circle">Circle</option>
+        <option value="ruler">Ruler (Line)</option>
+      </select>
+
+      <label style="margin:0 0 0 15px; text-transform:none;">Color:</label>
+      <select id="markupColor" style="width: auto; padding: 6px;">
+        <option value="#ef4444">Red</option>
+        <option value="#3b82f6">Blue</option>
+        <option value="#22c55e">Green</option>
+        <option value="#eab308">Yellow</option>
+        <option value="#000000">Black</option>
+      </select>
+
+      <button type="button" onclick="clearMarkup()" style="margin-left:auto; background:#64748b; color:white;">Undo All / Reset</button>
+    </div>
+
+    <div id="canvasContainer" class="canvas-container"><canvas id="imageCanvas"></canvas></div>
+  </div>
+
+  <button onclick="addHit()" style="background: var(--brand-accent); color: var(--brand-dark); width:100%; font-size: 15px; padding: 16px;">Save Observation</button>
+  <hr style="border:0; border-top:1px solid #e2e8f0; margin: 40px 0;">
+  <button onclick="generatePDF()" style="background: var(--brand-dark); color: #ffffff; width: 100%; padding: 18px; font-size: 16px; letter-spacing: 1px;">DOWNLOAD FLAWLESS PDF REPORT</button>
+</div>
+
+<!-- DYNAMIC DOM CONTAINER -->
+<div id="report">
+  <!-- Report gets built here by Javascript -->
+</div>
+
+<script>
+/* DATA STATE */
+const BASE_PLATFORMS = ['Instagram', 'Twitter', 'LinkedIn', 'Facebook', 'Reddit', 'YouTube', 'TikTok'];
+let companyName = "Positive Influence";
+let reportCategory = "Real Estate, Sales";
+let subjectName = "";
+let searchStart = "";
+let searchEnd = "";
+let subjectPhotoBase64 = "";
+let handles = [];
+let hits = [];
+let currentHandlePicBase64 = "";
+let chartObj = null;
+
+const brandIcon = "data:image/png;base64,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";
+
+/* CANVAS SETUP */
+let canvas = document.getElementById('imageCanvas');
+let ctx = canvas.getContext('2d');
+let baseImg = new Image();
+let imgDataToSave = ""; 
+let isDrawing = false;
+let startX, startY;
+let snapshot;
+
+
+function getMousePos(evt) {
+  let rect = canvas.getBoundingClientRect();
+  let scaleX = canvas.width / rect.width;
+  let scaleY = canvas.height / rect.height;
+  return {
+    x: (evt.clientX - rect.left) * scaleX,
+    y: (evt.clientY - rect.top) * scaleY
+  };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  isDrawing = true;
+  let pos = getMousePos(e);
+  startX = pos.x;
+  startY = pos.y;
+  snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  let pos = getMousePos(e);
+  let tool = document.getElementById('markupTool').value;
+  let color = document.getElementById('markupColor').value;
+
+  ctx.putImageData(snapshot, 0, 0); 
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(3, canvas.width / 250); 
+
+  if (tool === 'circle') {
+    let radiusX = Math.abs(pos.x - startX) / 2;
+    let radiusY = Math.abs(pos.y - startY) / 2;
+    let centerX = startX + (pos.x - startX) / 2;
+    let centerY = startY + (pos.y - startY) / 2;
+    ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+  } else if (tool === 'ruler') {
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+});
+
+canvas.addEventListener('pointerup', () => {
+  isDrawing = false;
+  imgDataToSave = canvas.toDataURL('image/jpeg', 0.95); 
+});
+
+function formatNiceDate(dateStr) {
+  if (!dateStr) return "";
+  let d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function getHeaderHTML() {
+  return `
+    <div class="brand-header-wrapper">
+      <img src="${brandIcon}" class="brand-logo" alt="Icon">
+    </div>
+  `;
+}
+
+function getCoverHeaderHTML() {
+  return `
+    <div class="brand-header-wrapper front-page-header">
+      <img src="${brandIcon}" class="cover-logo" alt="Icon">
+    </div>
+  `;
+}
+
+/* INPUT LISTENERS */
+document.getElementById('subjectPhotoInput').addEventListener('change', function(e) {
+    let r = new FileReader();
+    r.onload = function() { subjectPhotoBase64 = r.result; updateGlobalSettings(); };
+    if(e.target.files[0]) r.readAsDataURL(e.target.files[0]);
+});
+
+document.getElementById('handlePicInput').addEventListener('change', function(e) {
+    let r = new FileReader();
+    r.onload = function() { currentHandlePicBase64 = r.result; };
+    if(e.target.files[0]) r.readAsDataURL(e.target.files[0]);
+});
+
+document.getElementById('fileInput').onchange = e => {
+  let r = new FileReader();
+  r.onload = () => {
+    baseImg.onload = () => {
+      let MAX_WIDTH = 1200;
+      let scale = 1;
+      if (baseImg.width > MAX_WIDTH) scale = MAX_WIDTH / baseImg.width;
+      canvas.width = baseImg.width * scale;
+      canvas.height = baseImg.height * scale;
+      ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+      document.getElementById('markupToolbar').style.display = 'flex';
+      document.getElementById('canvasContainer').style.display = 'block';
+      imgDataToSave = canvas.toDataURL('image/jpeg', 0.95); 
+    };
+    baseImg.src = r.result;
+  };
+  if(e.target.files[0]) r.readAsDataURL(e.target.files[0]);
+};
+
+
+function toggleCustomHitType() {
+  let customInput = document.getElementById('custom_hitType_Input');
+  if (customInput) customInput.style.display = document.getElementById('hitType').value === 'Custom' ? 'block' : 'none';
+}
+function toggleCustomHitTag() {
+  let customInput = document.getElementById('custom_hitTag_Input');
+  if (customInput) customInput.style.display = document.getElementById('hitTag').value === 'Custom' ? 'block' : 'none';
+}
+function toggleCustomWebSourceType() {
+  let customInput = document.getElementById('custom_webSourceType_Input');
+  if (customInput) customInput.style.display = document.getElementById('webSourceType').value === 'Custom' ? 'block' : 'none';
+}
+function toggleCustomPlatformHit() {
+  let customInput = document.getElementById('custom_platform_Input');
+  if (customInput) customInput.style.display = document.getElementById('platform').value === 'Custom' ? 'block' : 'none';
+}
+function toggleCustomCategory() {
+  let customInput = document.getElementById('customCategoryInput');
+  if (customInput) customInput.style.display = document.getElementById('category').value === 'Custom' ? 'block' : 'none';
+}
+
+function toggleObsType() {
+    let obsType = document.querySelector('input[name="obsType"]:checked').value;
+    if(obsType === 'Social Media') {
+        document.getElementById('socialFieldsContainer').style.display = 'contents';
+        document.getElementById('webFieldsContainer').style.display = 'none';
+    } else {
+        document.getElementById('socialFieldsContainer').style.display = 'none';
+        document.getElementById('webFieldsContainer').style.display = 'flex';
+    }
+}
+
+function updateEngagementLabels() {
+  const plat = document.getElementById('platform').value;
+  const l1 = document.getElementById('lblEng1');
+  const l2 = document.getElementById('lblEng2');
+  const l3 = document.getElementById('lblEng3');
+  
+  if (plat === 'Twitter') { l1.innerText = "Reposts"; l2.innerText = "Quotes"; l3.innerText = "Likes"; } 
+  else if (plat === 'Reddit') { l1.innerText = "Upvotes"; l2.innerText = "Downvotes"; l3.innerText = "Comments"; } 
+  else if (plat === 'YouTube') { l1.innerText = "Views"; l2.innerText = "Likes"; l3.innerText = "Comments"; } 
+  else if (plat === 'LinkedIn') { l1.innerText = "Reactions"; l2.innerText = "Reposts"; l3.innerText = "Comments"; } 
+  else { l1.innerText = "Likes"; l2.innerText = "Shares"; l3.innerText = "Comments"; }
+}
+updateEngagementLabels();
+
+function clearMarkup() {
+  ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+  imgDataToSave = canvas.toDataURL('image/jpeg', 0.95);
+}
+
+
+/* COMMENT BANK LOGIC */
+let commentBank = JSON.parse(localStorage.getItem('pi_comment_bank_v1')) || [];
+
+function toggleCommentBank() {
+  let cb = document.getElementById('commentBank');
+  if (cb.style.display === 'none') {
+    cb.style.display = 'flex';
+    renderCommentBank();
+  } else {
+    cb.style.display = 'none';
+  }
+}
+
+function renderCommentBank() {
+  let cbContainer = document.getElementById('commentBank');
+  if(!cbContainer) return;
+  cbContainer.innerHTML = '';
+  if (commentBank.length === 0) {
+      cbContainer.innerHTML = '<span style="font-size:11px; color:#94a3b8; font-style:italic;">Database is empty. Save a comment to see it here.</span>';
+      return;
+  }
+  commentBank.forEach((c, index) => {
+    let snippet = c.length > 40 ? c.substring(0, 40) + '...' : c;
+    cbContainer.innerHTML += `
+    <div style="background:#ffffff; border:1px solid #cbd5e1; padding:6px 10px; border-radius:4px; font-size:11px; color:#475569; display:flex; align-items:center; gap:8px; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+      <span title="Click to use & copy" onclick="useComment(${index})" style="cursor:pointer; font-weight:600;">📋 ${snippet}</span>
+      <span title="Delete" onclick="deleteComment(${index})" style="color:#ef4444; font-weight:800; cursor:pointer; font-size:14px; line-height:1;">&times;</span>
+    </div>`;
+  });
+}
+
+function saveToCommentBank() {
+  let txt = document.getElementById('description').value.trim();
+  if(!txt) { alert("Please enter some text in the box to save it."); return; }
+  if(!commentBank.includes(txt)) {
+    commentBank.push(txt);
+    localStorage.setItem('pi_comment_bank_v1', JSON.stringify(commentBank));
+    alert("Comment saved to database!");
+    let cb = document.getElementById('commentBank');
+    if(cb && cb.style.display !== 'none') renderCommentBank();
+  } else {
+    alert("This comment is already in the database!");
+  }
+}
+
+function useComment(index) {
+  let txt = commentBank[index];
+  document.getElementById('description').value = txt;
+  if(navigator.clipboard) {
+    navigator.clipboard.writeText(txt).catch(err => console.log("Clipboard access denied"));
+  }
+  document.getElementById('commentBank').style.display = 'none';
+}
+
+function deleteComment(index) {
+  if(confirm("Delete this saved comment?")) {
+    commentBank.splice(index, 1);
+    localStorage.setItem('pi_comment_bank_v1', JSON.stringify(commentBank));
+    renderCommentBank();
+  }
+}
+
+function updateGlobalSettings() {
+  companyName = document.getElementById("companyNameInput").value || "Positive Influence";
+  reportCategory = document.getElementById("reportCategoryInput").value || "";
+  subjectName = document.getElementById("subjectNameInput").value || "Subject Name";
+  searchStart = document.getElementById("searchStartInput").value;
+  searchEnd = document.getElementById("searchEndInput").value;
+  rebuildReportDOM();
+}
+
+function addHandle() {
+  let handleEl = document.getElementById("handleInput");
+  if (!handleEl || handleEl.value.trim() === "") {
+    alert("Please enter a handle/username.");
+    return;
+  }
+  let hInput = handleEl.value.trim();
+
+  let platformEl = document.getElementById("handlePlatform");
+  let selectedPlatform = platformEl ? platformEl.value : "Unknown";
+  if (selectedPlatform === "Custom") {
+    let customEl = document.getElementById("customPlatformInput");
+    if (customEl && customEl.value.trim() !== "") {
+      selectedPlatform = customEl.value.trim();
+    }
+  }
+
+  let pName = document.getElementById("profileNameInput") ? document.getElementById("profileNameInput").value : "";
+  let flwrs = document.getElementById("followersInput") && document.getElementById("followersInput").value ? document.getElementById("followersInput").value : "-";
+  let flwng = document.getElementById("followingInput") && document.getElementById("followingInput").value ? document.getElementById("followingInput").value : "-";
+  let pCount = document.getElementById("postCountInput") && document.getElementById("postCountInput").value ? document.getElementById("postCountInput").value : "-";
+  let fPost = document.getElementById("firstPostInput") ? document.getElementById("firstPostInput").value : "";
+  let lPost = document.getElementById("lastPostInput") ? document.getElementById("lastPostInput").value : "";
+  let bio = document.getElementById("bioInput") ? document.getElementById("bioInput").value : "";
+
+  handles.push({
+    platform: selectedPlatform,
+    profileName: pName,
+    handle: hInput,
+    followers: flwrs,
+    following: flwng,
+    postCount: pCount,
+    firstPost: fPost,
+    lastPost: lPost,
+    bio: bio,
+    pic: currentHandlePicBase64
+  });
+
+  document.getElementById("handleInput").value = "";
+  if(document.getElementById("profileNameInput")) document.getElementById("profileNameInput").value = "";
+  if(document.getElementById("followersInput")) document.getElementById("followersInput").value = "";
+  if(document.getElementById("followingInput")) document.getElementById("followingInput").value = "";
+  if(document.getElementById("postCountInput")) document.getElementById("postCountInput").value = "";
+  if(document.getElementById("firstPostInput")) document.getElementById("firstPostInput").value = "";
+  if(document.getElementById("lastPostInput")) document.getElementById("lastPostInput").value = "";
+  if(document.getElementById("bioInput")) document.getElementById("bioInput").value = "";
+  if(document.getElementById("handlePicInput")) document.getElementById("handlePicInput").value = "";
+  if(document.getElementById("customPlatformInput")) document.getElementById("customPlatformInput").value = "";
+
+  currentHandlePicBase64 = "";
+
+  rebuildReportDOM();
+  let hl = document.getElementById("handleList");
+  if (hl) {
+    hl.innerHTML = handles.map(h => `<div class="handleTag"><b>${h.platform}</b>: ${h.handle}</div>`).join("");
+  }
+}
+
+function addHit() {
+  let dateVal = document.getElementById("hitDate").value;
+  if(!dateVal) { alert("Please select a date for the observation."); return; }
+
+  let obsTypeVal = document.querySelector('input[name="obsType"]:checked').value;
+  
+  let engDataObj = null;
+  let webSourceTypeVal = null;
+  let webSourceNameVal = null;
+  let platformVal = null;
+
+  if (obsTypeVal === 'Social Media') {
+      let pEl = document.getElementById("platform");
+      platformVal = pEl.value === 'Custom' && document.getElementById('custom_platform_Input') ? document.getElementById('custom_platform_Input').value : pEl.value;
+      engDataObj = {
+          l1: document.getElementById("lblEng1").innerText, v1: document.getElementById('eng1').value || "-",
+          l2: document.getElementById("lblEng2").innerText, v2: document.getElementById('eng2').value || "-",
+          l3: document.getElementById("lblEng3").innerText, v3: document.getElementById('eng3').value || "-"
+      };
+  } else {
+      platformVal = "Web";
+      let wEl = document.getElementById("webSourceType");
+      webSourceTypeVal = wEl.value === 'Custom' && document.getElementById('custom_webSourceType_Input') ? document.getElementById('custom_webSourceType_Input').value : wEl.value;
+      webSourceNameVal = document.getElementById("webSourceName").value || "Unknown Source";
+  }
+
+  hits.push({
+    num: hits.length + 1,
+    obsType: obsTypeVal,
+    date: dateVal,
+    platform: platformVal,
+    webSourceType: webSourceTypeVal,
+    webSourceName: webSourceNameVal,
+    url: document.getElementById("postUrl").value,
+    hitType: (document.getElementById("hitType").value === 'Custom' && document.getElementById('custom_hitType_Input') ? document.getElementById('custom_hitType_Input').value : document.getElementById("hitType").value),
+    hitTag: (document.getElementById("hitTag").value === 'Custom' && document.getElementById('custom_hitTag_Input') ? document.getElementById('custom_hitTag_Input').value : document.getElementById("hitTag").value),
+    category: (document.getElementById("category").value === 'Custom' && document.getElementById('customCategoryInput') ? document.getElementById('customCategoryInput').value : document.getElementById("category").value),
+    sentiment: document.getElementById("sentimentInput").value,
+    engData: engDataObj,
+    desc: document.getElementById("description").value,
+    img: imgDataToSave 
+  });
+
+  // Reset hit inputs
+  document.getElementById("postUrl").value = "";
+  if(document.getElementById('custom_hitType_Input')) document.getElementById('custom_hitType_Input').value = "";
+  if(document.getElementById('custom_hitTag_Input')) document.getElementById('custom_hitTag_Input').value = "";
+  if(document.getElementById('custom_webSourceType_Input')) document.getElementById('custom_webSourceType_Input').value = "";
+  if(document.getElementById('custom_platform_Input')) document.getElementById('custom_platform_Input').value = "";
+  if(document.getElementById('custom_hitType_Input')) document.getElementById('custom_hitType_Input').value = "";
+  if(document.getElementById('custom_hitTag_Input')) document.getElementById('custom_hitTag_Input').value = "";
+  if(document.getElementById('custom_webSourceType_Input')) document.getElementById('custom_webSourceType_Input').value = "";
+  if(document.getElementById('custom_platform_Input')) document.getElementById('custom_platform_Input').value = "";
+  if(document.getElementById('customCategoryInput')) document.getElementById('customCategoryInput').value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("eng1").value = "";
+  document.getElementById("eng2").value = "";
+  document.getElementById("eng3").value = "";
+  document.getElementById("webSourceName").value = "";
+  document.getElementById('fileInput').value = "";
+  imgDataToSave = "";
+  let tb = document.getElementById('markupToolbar');
+  if(tb) tb.style.display = 'none';
+  document.getElementById('canvasContainer').style.display = 'none';
+
+  rebuildReportDOM();
+}
+
+/* =====================================================================
+   CORE RENDERER: BUILDS STRICT ISOLATED DOM PAGES
+   ===================================================================== */
+function rebuildReportDOM() {
+  let html = "";
+  
+  html += buildExecSummaryPage();
+  if (handles.length > 0) { html += buildProfilesPage(); }
+  hits.forEach(h => { html += buildHitPage(h); });
+  html += buildThankYouPage();
+
+  document.getElementById('report').innerHTML = html;
+  setTimeout(() => { generateChart(); }, 100);
+}
+
+function buildExecSummaryPage() {
+  let startFmt = formatNiceDate(searchStart) || "TBD";
+  let endFmt = formatNiceDate(searchEnd) || "TBD";
+  let periodStr = (searchStart || searchEnd) ? `${startFmt} to ${endFmt}` : "Not Specified";
+
+  let neg = hits.filter(h => h.sentiment === "Negative").length;
+  let riskText = neg >= 3 ? "indicates elevated reputational risk exposure" : neg >= 1 ? "reflects moderate risk indicators requiring contextual assessment" : "does not reveal significant adverse indicators";
+  let cats = [...new Set(hits.map(h => h.category))].join(", ");
+  let types = [...new Set(hits.map(h => h.hitType))].join(", ");
+  let tags = [...new Set(hits.map(h => h.hitTag))].join(", ");
+
+  let webHits = hits.filter(h => h.obsType === 'Web Search');
+  let socialHits = hits.filter(h => h.obsType === 'Social Media');
+  
+  let webSummary = "Research conducted for the first 3 pages of Google; ";
+  if (webHits.length === 0) {
+    webSummary += "however, no negative content was identified.";
+  } else {
+    let wTags = [...new Set(webHits.map(h => h.hitTag))].filter(Boolean).join(", ");
+    webSummary += wTags ? `observations identified relevant content flagged under ${wTags}.` : `observations identified relevant content in the hit section.`;
+  }
+
+  let summaryText = `The subject maintains a digital presence across analyzed platforms. Observations span across hit types including ${types || "general contexts"}, utilizing tags such as ${tags || "standard tagging"}. Content reviewed includes categories relating to ${cats || "general activity"}. The ${companyName} analysis ${riskText}, based on explicitly labelled sentiment signals and observed historical dates.<br><br><b>Google Research:</b> ${webSummary}`;
+
+  let photoHTML = subjectPhotoBase64 ? `<img class="subject-photo-display" src="${subjectPhotoBase64}" style="display:block;">` : '';
+
+  let handlesHTML = handles.length > 0 
+    ? handles.map(h => {
+        let negs = hits.filter(x => x.sentiment === "Negative" && x.platform === h.platform).length;
+        let risk = negs >= 3 ? "<span style='color:#ef4444; font-weight:700;'>High</span>" : negs >= 1 ? "<span style='color:#f59e0b; font-weight:700;'>Medium</span>" : "<span style='color:#00e178; font-weight:700;'>Low</span>";
+        return `<li><b>${h.platform}</b>: ${h.handle} &nbsp;&mdash;&nbsp; <b>Risk Exposure: ${risk}</b></li>`;
+      }).join("")
+    : "<li><i>No target profiles provided.</i></li>";
+
+  let statsStr = "";
+  if (socialHits.length > 0) statsStr += `Social Media (${socialHits.length} findings)`;
+  if (webHits.length > 0) statsStr += (statsStr ? " | " : "") + `Web/Google Research (${webHits.length} findings)`;
+  let coverageStr = statsStr || "No records to display";
+
+  return `
+  <div class="page-section page-dark">
+    <div class="watermark-overlay"></div>
+    <div class="page-content-wrapper">
+      ${getCoverHeaderHTML()}
+      <div class="subject-header-row">
+        ${photoHTML}
+        <div class="subject-header-text">
+          <h3>${subjectName || "Subject Name"}</h3>
+          <p>Executive Assessment</p>
+        </div>
+      </div>
+      <h2 class="section-title">Executive Summary</h2>
+      <div class="summary-block">
+        <p><b>Target Profiles Analyzed:</b></p>
+        <ul>${handlesHTML}</ul>
+        <p><b>Platform Coverage Scope:</b> ${coverageStr}</p>
+        <p><b>Search Period Scope:</b> ${periodStr}</p>
+        <p style="margin-top: 15px;">${summaryText}</p>
+      </div>
+      <h3 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; border: none; margin-bottom: 10px;">Sentiment & Activity Trend</h3>
+      <div class="chart-container" style="height: 220px; width: 100%; flex-shrink: 0; margin-bottom: 40px;"><canvas id="chart"></canvas></div>
+    </div>
+  </div>`;
+}
+
+function buildProfilesPage() {
+  const pIcons = p => {
+    let sl = p.toLowerCase();
+    if(sl.includes('insta')) return '@'; if(sl.includes('twitter')||sl.includes('x')) return 'X';
+    if(sl.includes('linked')) return 'in'; if(sl.includes('face')) return 'f';
+    if(sl.includes('reddit')) return 'r/'; if(sl.includes('you')) return '▶'; if(sl.includes('tik')) return '♪'; return '•';
+  };
+
+  let screened = [...new Set([...BASE_PLATFORMS, ...handles.map(h => h.platform)])];
+  let screenedHTML = screened.map(p => `<div class="no-match-item"><span style="font-size:26px; color:var(--brand-accent); margin-bottom: 5px;">${pIcons(p)}</span><span>${p}</span></div>`).join("");
+
+  let rowsHTML = handles.map(h => {
+    let picHTML = h.pic ? `<img src="${h.pic}" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--brand-accent);flex-shrink:0;">` 
+                        : `<div class="profile-icon" style="width:50px;height:50px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${pIcons(h.platform)}</div>`;
+    return `
+    <div class="profile-row">
+      <div class="profile-left">
+        ${picHTML}
+        <div class="profile-text">
+          <div style="display:flex; align-items:center; gap:8px;">
+              <span class="profile-name">${h.profileName || "Unknown Name"}</span>
+              ${h.pic ? `<span style="font-size:14px; color:var(--brand-accent); font-weight:bold;">${pIcons(h.platform)}</span>` : ''}
+          </div>
+          <span class="profile-handle">${h.handle}</span>
+          <span class="profile-bio">${h.bio}</span>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat-item"><span class="profile-stat-value">${h.firstPost ? formatNiceDate(h.firstPost) : "-"}</span><span class="profile-stat-label">First Post</span></div>
+        <div class="profile-stat-item"><span class="profile-stat-value">${h.lastPost ? formatNiceDate(h.lastPost) : "-"}</span><span class="profile-stat-label">Last Post</span></div>
+        <div class="profile-stat-item"><span class="profile-stat-value">${h.postCount}</span><span class="profile-stat-label">Total Posts</span></div>
+        <div class="profile-stat-item"><span class="profile-stat-value">${h.following}</span><span class="profile-stat-label">Following</span></div>
+        <div class="profile-stat-item"><span class="profile-stat-value">${h.followers}</span><span class="profile-stat-label">Followers</span></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="page-section">
+    <div class="watermark-overlay"></div>
+    <div class="page-content-wrapper">
+      ${getHeaderHTML()}
+      <div class="profiles-header">
+        <h1 style="margin:0; font-family:'Merriweather',serif; font-size:24px; font-weight:700;">${subjectName || "Subject Name"}</h1>
+        <h2 style="margin:6px 0 0 0; font-size:12px; font-weight:700; color:var(--brand-accent); text-transform:uppercase; letter-spacing:2px;">Social Media Profiles</h2>
+      </div>
+      <div class="profiles-section-heading">Platforms Screened</div>
+      <div class="profiles-section-subtext">Screening performed for the below platforms.</div>
+      <div class="no-match-list">${screenedHTML}</div>
+      <div class="profiles-section-heading">Social Media Profiles Matched And Analyzed</div>
+      <div class="profiles-section-subtext">The following is a list of confirmed profiles associated with this subject, identifiers used, and platform-specific statistics.</div>
+      ${rowsHTML}
+    </div>
+  </div>`;
+}
+
+function buildHitPage(h) {
+  let sBadge = "";
+  if (h.sentiment === "Positive") sBadge = `background: #dcfce7; color: #166534;`;
+  if (h.sentiment === "Neutral") sBadge = `background: #fef9c3; color: #854d0e;`;
+  if (h.sentiment === "Negative") sBadge = `background: #fee2e2; color: #991b1b;`;
+
+  let imgSrc = h.img ? `<img src="${h.img}">` : `<div style="width:100%;height:450px;background:#f8fafc;display:flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;color:#94a3b8;border-radius:6px;">No Evidence Attached</div>`;
+  
+  let specificsHTML = "";
+  if (h.obsType === 'Social Media') {
+      specificsHTML = `
+        <div class="data-row"><span class="data-label">${h.engData.l1}:</span><span class="data-value">${h.engData.v1}</span></div>
+        <div class="data-row"><span class="data-label">${h.engData.l2}:</span><span class="data-value">${h.engData.v2}</span></div>
+        <div class="data-row"><span class="data-label">${h.engData.l3}:</span><span class="data-value">${h.engData.v3}</span></div>`;
+  } else {
+      specificsHTML = `
+        <div class="data-row"><span class="data-label">Source Name:</span><span class="data-value" style="font-weight:700; color:var(--brand-dark);">${h.webSourceName}</span></div>
+        <div class="data-row"><span class="data-label">Source Type:</span><span class="data-value">${h.webSourceType}</span></div>`;
+  }
+
+  let hitTitle = h.obsType === 'Social Media' ? `Observation #${h.num} | ${h.platform}` : `Web Finding #${h.num} | Google Search`;
+  let pageTitle = h.obsType === 'Social Media' ? 'Social Media Findings' : 'Google / Web Research Findings';
+
+  return `
+  <div class="page-section">
+    <div class="watermark-overlay"></div>
+    <div class="page-content-wrapper">
+      ${getHeaderHTML()}
+      <h2 class="section-title">${pageTitle}</h2>
+      <div class="hit-card">
+        <div class="hit-header"><span>${hitTitle}</span><span>Date Recorded: ${formatNiceDate(h.date)}</span></div>
+        <div class="hit-body">
+          <div class="hit-image-wrapper">${imgSrc}</div>
+          <div class="hit-details">
+            <div class="data-row"><span class="data-label">Hit Type:</span><span class="data-value">${h.hitType}</span></div>
+            <div class="data-row"><span class="data-label">Hit Tag:</span><span class="data-value">${h.hitTag}</span></div>
+            <div class="data-row"><span class="data-label">Risk Category:</span><span class="data-value">${h.category}</span></div>
+            <div class="data-row"><span class="data-label">Sentiment:</span><span class="data-value"><span class="sentiment-badge" style="${sBadge}">${h.sentiment}</span></span></div>
+            ${specificsHTML}
+            
+            <div style="margin-top: 15px;">
+              <p style="font-weight: 800; color: var(--brand-dark); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; text-transform: uppercase; font-size: 11px; margin:0;">Context & Analysis</p>
+              <p class="context-desc" style="margin-top: 8px;">${h.desc || "<i>No analytical context provided for this observation.</i>"}</p>
+            </div>
+
+            <!-- Absolute Bottom Placed Link & Warnings -->
+            <div class="hit-footer">
+                <div class="data-row" style="border:none; margin-bottom:0; padding-bottom:0;">
+                  <span class="data-label">Source Link:</span>
+                  <span class="data-value"><a href="${h.url}" target="_blank" class="clamp-link">${h.url || "No link provided"}</a></span>
+                </div>
+                <div class="warning-box">
+                  <b>Warning:</b> By clicking on the link above you may expose your identity to the subject.<br>
+                  <b>Disclaimer:</b> Availability of the link is subjected to the policies of social network.
+                </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildThankYouPage() {
+  return `
+  <div class="page-section page-dark" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 1056px;">
+    <div class="watermark-overlay"></div>
+    <div class="page-content-wrapper" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <div class="text-logo-wrapper" style="font-size: 50px; margin-bottom: 25px; display: flex; align-items: center; justify-content: center;">
+        <img src="${brandIcon}" style="height: 55px; width: auto; margin-right: 15px; object-fit: contain; image-rendering: -webkit-optimize-contrast; transform: translateZ(0);">
+        <span style="color: #ffffff;">positive</span><span style="color: #00e178;">influence</span>
+      </div>
+      <h1 style="font-family: 'Merriweather', serif; font-size: 32px; margin-bottom: 15px; font-weight: 700; letter-spacing: 1px; color: #ffffff;">End of Report</h1>
+      <p style="font-size: 13px; color: #94a3b8; letter-spacing: 4px; font-weight: 700; text-transform: uppercase; margin: 0;">CONFIDENTIAL DOCUMENT</p>
+    </div>
+  </div>`;
+}
+
+function generateChart() {
+  let ctxEl = document.getElementById('chart');
+  if(!ctxEl) return;
+  if (chartObj) chartObj.destroy();
+  if (hits.length === 0) return;
+
+  let dateMap = {};
+  hits.forEach(h => {
+    if (!dateMap[h.date]) dateMap[h.date] = { Positive: 0, Neutral: 0, Negative: 0, Total: 0 };
+    dateMap[h.date][h.sentiment]++;
+    dateMap[h.date].Total++;
+  });
+
+  let labels = Object.keys(dateMap).sort((a,b) => new Date(a) - new Date(b));
+  let posData = labels.map(l => dateMap[l].Positive);
+  let neuData = labels.map(l => dateMap[l].Neutral);
+  let negData = labels.map(l => dateMap[l].Negative);
+  let totalData = labels.map(l => dateMap[l].Total);
+
+  let n = labels.length;
+  let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+  for (let i = 0; i < n; i++) { sumX += i; sumY += totalData[i]; sumXY += i * totalData[i]; sumXX += i * i; }
+  let slope = 0; let intercept = 0;
+  if (n > 1) { slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX); intercept = (sumY - slope * sumX) / n; } 
+  else if (n === 1) { intercept = sumY; }
+  
+  let trendData = labels.map((l, i) => slope * i + intercept);
+  let niceLabels = labels.map(l => formatNiceDate(l));
+  
+  let textColor = '#e2e8f0';
+  let gridColor = '#334155';
+
+  chartObj = new Chart(ctxEl.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: niceLabels,
+      datasets: [
+        { label: 'Positive Hits', data: posData, borderColor: '#00e178', backgroundColor: '#00e178', showLine: false, pointRadius: 6, pointStyle: 'circle' },
+        { label: 'Neutral Hits', data: neuData, borderColor: '#f59e0b', backgroundColor: '#f59e0b', showLine: false, pointRadius: 6, pointStyle: 'circle' },
+        { label: 'Negative Hits', data: negData, borderColor: '#ef4444', backgroundColor: '#ef4444', showLine: false, pointRadius: 6, pointStyle: 'circle' },
+        { label: 'Overall Volume Trend', data: trendData, type: 'bar', borderColor: '#94a3b8', borderWidth: 2, borderDash: [5, 5], fill: false, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color: textColor } },
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+      },
+      plugins: { legend: { position: 'top', labels: { color: textColor } } }
+    }
+  });
+}
+
+/* 100% RELIABLE PDF GENERATION VIA RAW CANVAS ITERATION */
+async function generatePDF() {
+  let reportContainer = document.getElementById("report");
+  let pages = reportContainer.querySelectorAll('.page-section');
+  if(pages.length === 0) return;
+
+  // Show loading spinner so user knows it's working
+  document.getElementById("loadingOverlay").style.display = "flex";
+
+  try {
+      const { jsPDF } = window.jspdf;
+      let pdf = new jsPDF('p', 'in', 'letter');
+      let pageWidth = 8.5;
+      let pageHeight = 11.0;
+      let currentDate = new Date().toLocaleDateString('en-US');
+
+      for(let i=0; i<pages.length; i++) {
+        let pageEl = pages[i];
+        
+        let canvas = await html2canvas(pageEl, {
+          scale: 2,
+          useCORS: true,
+          width: 816,
+          height: 1056,
+          windowWidth: 816
+        });
+
+        let imgData = canvas.toDataURL('image/jpeg', 0.98);
+        
+        if(i > 0) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, pageHeight);
+
+        // Apply PDF overlays (Category and Footer)
+        let isDarkPage = pageEl.classList.contains('page-dark');
+        
+        pdf.setFontSize(10);
+        pdf.setTextColor(isDarkPage ? 200 : 100);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(`Copyright © Positive Influence Research, Inc. All rights reserved   ${currentDate}`, pageWidth / 2, pageHeight - 0.3, { align: 'center' });
+
+        if(reportCategory.trim() !== "") {
+            pdf.setFontSize(8);
+            pdf.setFont('helvetica', 'bold');
+            pdf.setTextColor(isDarkPage ? 255 : 30);
+            pdf.text("CATEGORY:", pageWidth - 0.6, 0.45, { align: 'right' });
+            
+            pdf.setFontSize(8);
+            pdf.setFont('helvetica', 'bold');
+            pdf.text(reportCategory.trim(), pageWidth - 0.6, 0.55, { align: 'right' });
+        }
+      }
+
+      pdf.save(`${companyName.replace(/\s+/g, '_')}_Dossier.pdf`);
+  } catch(e) {
+      alert("Error generating PDF. Please ensure your images are valid.");
+      console.error(e);
+  }
+
+  document.getElementById("loadingOverlay").style.display = "none";
+}
+
+// Initial render
+updateGlobalSettings();
+renderCommentBank();
+</script>
+
+</body>
+</html>
